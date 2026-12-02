@@ -9,7 +9,8 @@ devices; without signing in it works as a list on the phone only.
 
 ## Run it on Windows (emulator)
 
-The Android SDK is in `%LOCALAPPDATA%\Android\Sdk` and there is an emulator named
+The Android SDK is in `%USERPROFILE%\Android\Sdk` (set in `local.properties`, which is not in git)
+and there is an emulator named
 `Android17_Pixel` (Pixel 8, Android 17 with Google Play). From the project folder:
 
 ```powershell
@@ -29,7 +30,7 @@ The APK is `app\build\outputs\apk\debug\app-debug.apk`. Copy it to the phone and
 installing from that app when Android asks), or with USB debugging on:
 
 ```powershell
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -d install -r app\build\outputs\apk\debug\app-debug.apk
+& "$env:USERPROFILE\Android\Sdk\platform-tools\adb.exe" -d install -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
 ## Set up cloud sync (once, about 5 minutes)

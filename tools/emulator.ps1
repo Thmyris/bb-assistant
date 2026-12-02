@@ -14,7 +14,9 @@ param(
 # Not "Stop": in PowerShell 5.1 that turns adb's harmless stderr lines (e.g. "device offline"
 # while booting) into fatal errors.
 $ErrorActionPreference = "Continue"
-$sdk = Join-Path $env:LOCALAPPDATA "Android\Sdk"
+# Not %LOCALAPPDATA%\Android\Sdk: programs started from packaged apps (like the Claude desktop
+# app) get their AppData writes redirected, so an SDK installed there is invisible to others.
+$sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:USERPROFILE "Android\Sdk" }
 $adb = Join-Path $sdk "platform-tools\adb.exe"
 $emulator = Join-Path $sdk "emulator\emulator.exe"
 $root = Split-Path $PSScriptRoot -Parent
