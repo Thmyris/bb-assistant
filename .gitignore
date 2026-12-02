@@ -1,0 +1,28 @@
+# Gradle / Android build output
+.gradle/
+build/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# Local machine config
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Secrets and per-developer Firebase config
+app/google-services.json
+*.jks
+*.keystore
+keystore.properties
+.env
+
+# Kotlin
+.kotlin/
