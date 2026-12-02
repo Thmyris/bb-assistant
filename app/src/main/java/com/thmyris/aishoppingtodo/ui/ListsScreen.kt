@@ -43,11 +43,14 @@ fun ListsScreen(app: App, onOpen: (String) -> Unit) {
     var showNew by rememberSaveable { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<ListSummary?>(null) }
     var deleting by remember { mutableStateOf<ListSummary?>(null) }
+    val syncStatus by app.sync.status.collectAsStateWithLifecycle()
+    var showAccount by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("My lists") },
+                actions = { AccountButton(syncStatus, onClick = { showAccount = true }) },
             )
         },
         floatingActionButton = {
@@ -73,6 +76,9 @@ fun ListsScreen(app: App, onOpen: (String) -> Unit) {
         }
     }
 
+    if (showAccount) {
+        AccountSheet(syncStatus, onDismiss = { showAccount = false })
+    }
     if (showNew) {
         NewListDialog(
             onCreate = { name, kind ->

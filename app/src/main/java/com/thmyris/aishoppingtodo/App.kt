@@ -3,6 +3,7 @@ package com.thmyris.aishoppingtodo
 import android.app.Application
 import com.thmyris.aishoppingtodo.data.AppDatabase
 import com.thmyris.aishoppingtodo.data.Repository
+import com.thmyris.aishoppingtodo.sync.CloudSync
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -14,11 +15,17 @@ class App : Application() {
         private set
     lateinit var repository: Repository
         private set
+    lateinit var sync: CloudSync
+        private set
 
     override fun onCreate() {
         super.onCreate()
         db = AppDatabase.open(this)
         repository = Repository(db, appScope)
-        appScope.launch { repository.seedDefaultsIfEmpty() }
+        sync = CloudSync(this, db, appScope)
+        appScope.launch {
+            repository.seedDefaultsIfEmpty()
+            sync.start()
+        }
     }
 }

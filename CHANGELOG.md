@@ -7,3 +7,4 @@ since the last release; it becomes the next version's notes.
 
 - **Shopping and to-do lists** on your phone: a Shopping and a To-do list to start, add your own, rename or delete them.
 - **Add, tick, edit and delete items.** Ticked items move to a folded "Done" section; "Clear done" empties it; swiping an item away can be undone.
+- **Sign in with Google to sync your lists** across your devices through the cloud. Works offline; changes upload when you're back online. A dot on the account icon shows the sync state.
