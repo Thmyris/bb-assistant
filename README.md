@@ -1,0 +1,82 @@
+# Shopping & To-do
+
+An Android app for shopping lists and to-do lists. Sign in with Google to sync them across your
+devices; without signing in it works as a list on the phone only.
+
+- Kotlin, Jetpack Compose (Material 3), Room for the phone's database.
+- Firebase Auth (Google sign-in through Android's Credential Manager) and Cloud Firestore for sync.
+- Package `com.thmyris.aishoppingtodo`, min Android 8.0 (API 26), compiled against Android 17 (37.2).
+
+## Run it on Windows (emulator)
+
+The Android SDK is in `%LOCALAPPDATA%\Android\Sdk` and there is an emulator named
+`Android17_Pixel` (Pixel 8, Android 17 with Google Play). From the project folder:
+
+```powershell
+.\tools\emulator.ps1 -Build
+```
+
+This builds the app, starts the emulator if it isn't running (the first boot takes about a minute),
+installs the app and opens it. Leave out `-Build` to reinstall the last build.
+
+To try Google sign-in in the emulator, the emulator needs a Google account: tap
+"Sign in with Google" in the app and it offers to add one, or add it in the emulator's
+Settings (search for "accounts").
+
+## Install on a phone
+
+The APK is `app\build\outputs\apk\debug\app-debug.apk`. Copy it to the phone and open it (allow
+installing from that app when Android asks), or with USB debugging on:
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -d install -r app\build\outputs\apk\debug\app-debug.apk
+```
+
+## Set up cloud sync (once, about 5 minutes)
+
+Sync needs your own Firebase project. The free Spark plan is enough. Until
+`app\google-services.json` exists, the app builds without sync and says so on the account sheet.
+
+1. Open <https://console.firebase.google.com> → **Create a project**. Google Analytics is not needed.
+2. **Authentication** → Get started → Sign-in method → **Google** → Enable → pick your support
+   email → Save.
+3. **Firestore Database** → Create database → pick a location near you (e.g. `eur3`) →
+   **Start in production mode**. Then the **Rules** tab: replace the rules with the contents of
+   [`firestore.rules`](firestore.rules) → Publish. (Each user can only read and write their own
+   lists.)
+4. Project settings (gear icon) → Your apps → **Add app → Android**:
+   - Package name: `com.thmyris.aishoppingtodo`
+   - Debug signing certificate SHA-1 (this PC's debug key):
+     `84:51:4C:1C:0C:BE:50:F4:13:A8:2C:E5:A6:7E:37:04:27:6D:F7:C2`
+5. Download **google-services.json** and put it at `app\google-services.json`.
+   Download it *after* step 2: enabling Google sign-in adds the web client ID the app needs.
+   The file is in `.gitignore`.
+6. Rebuild and run: `.\tools\emulator.ps1 -Build`.
+
+Google sign-in only works for APKs signed with a key whose SHA-1 is registered in step 4. If you
+build on another PC, add that PC's debug SHA-1 too. Print it with:
+
+```powershell
+& "$env:JAVA_HOME\bin\keytool.exe" -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias androiddebugkey -storepass android
+```
+
+## How sync works
+
+- The phone's Room database is what the screen shows, so the app opens at once and works offline.
+- Every list and item has `updatedAt`, a `deleted` flag (so deletes reach other devices) and a
+  `dirty` flag (changed here, not yet in the cloud).
+- Signed in, the app listens to `users/{uid}/lists` and `users/{uid}/items` in Firestore. For each
+  incoming change the newer `updatedAt` wins (`sync/Merge.kt`). An edit always gets a later time than
+  the version it edited, so a phone with a slow clock can't lose its own edits.
+- Dirty rows upload once the first cloud snapshot is merged, so a phone that was offline for a while
+  can't overwrite newer changes made elsewhere. A row is marked clean when the server confirms it.
+- Signing in the first time uploads what's already on the phone. Signing out keeps the lists on the
+  phone.
+
+## Tests
+
+```powershell
+.\gradlew.bat testDebugUnitTest
+```
+
+Unit tests cover the merge rules and the cloud document format (`app/src/test`).
