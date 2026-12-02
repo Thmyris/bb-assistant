@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only used for the window before Compose draws; Compose sets the real colors. -->
+    <style name="Theme.ShoppingTodo" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <color name="ic_launcher_background">#2E7D32</color>
+</resources>

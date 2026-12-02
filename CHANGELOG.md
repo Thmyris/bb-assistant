@@ -1,0 +1,9 @@
+# Changelog
+
+What changed in each release. Newest first. "Unreleased" is everything
+since the last release; it becomes the next version's notes.
+
+## Unreleased (since v0.1)
+
+- **Shopping and to-do lists** on your phone: a Shopping and a To-do list to start, add your own, rename or delete them.
+- **Add, tick, edit and delete items.** Ticked items move to a folded "Done" section; "Clear done" empties it; swiping an item away can be undone.
