@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- COLOR in tools/make_icon.py: the app's tile colour, also the accent in ui/Theme.kt -->
+    <color name="ic_launcher_background">#E8710A</color>
+    <!-- Background in ui/Theme.kt -->
+    <color name="background">#1A1A1A</color>
+</resources>

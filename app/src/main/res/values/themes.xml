@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Only used for the window before Compose draws; Compose sets the real colors. -->
-    <style name="Theme.ShoppingTodo" parent="android:Theme.Material.Light.NoActionBar" />
-
-    <color name="ic_launcher_background">#2E7D32</color>
+    <!-- Only the window before Compose draws: dark like the app, so opening it doesn't flash white.
+         Compose sets the real colours (ui/Theme.kt). -->
+    <style name="Theme.BarkBark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
 </resources>

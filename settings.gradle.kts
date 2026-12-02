@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AI-shopping-todo-list"
+rootProject.name = "BBAssistant"
 include(":app")

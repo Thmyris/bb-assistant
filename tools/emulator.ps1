@@ -44,5 +44,5 @@ do {
 Write-Host "Installing $apk ..."
 & $adb -e install -r $apk
 if ($LASTEXITCODE -ne 0) { throw "Install failed." }
-& $adb -e shell am start -n com.thmyris.aishoppingtodo/.ui.MainActivity | Out-Null
+& $adb -e shell am start -n com.barkbark.assistant/.ui.MainActivity | Out-Null
 Write-Host "Done. The app is open in the emulator."

@@ -11,13 +11,13 @@ if (file("google-services.json").exists()) {
 }
 
 android {
-    namespace = "com.thmyris.aishoppingtodo"
+    namespace = "com.barkbark.assistant"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "com.thmyris.aishoppingtodo"
+        applicationId = "com.barkbark.assistant"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
