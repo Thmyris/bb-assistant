@@ -26,3 +26,6 @@ keystore.properties
 
 # Kotlin
 .kotlin/
+
+# Release builds (release\make_release.ps1)
+release/out/

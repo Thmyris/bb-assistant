@@ -26,7 +26,13 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // Signed with this PC's debug key: installs on any phone, and Google sign-in needs
+            // only the one SHA-1 registered in Firebase (README). release\make_release.ps1
+            // copies the result to release\out\BBAssistant.apk.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

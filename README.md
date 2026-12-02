@@ -1,11 +1,39 @@
-# Shopping & To-do
+# BarkBark Assistant
+
+![BarkBark Assistant](docs/logo.png)
 
 An Android app for shopping lists and to-do lists. Sign in with Google to sync them across your
-devices; without signing in it works as a list on the phone only.
+devices; without signing in it works as a list on the phone only. Dark, the BarkBark way.
 
 - Kotlin, Jetpack Compose (Material 3), Room for the phone's database.
 - Firebase Auth (Google sign-in through Android's Credential Manager) and Cloud Firestore for sync.
-- Package `com.thmyris.aishoppingtodo`, min Android 8.0 (API 26), compiled against Android 17 (37.2).
+- Min Android 8.0 (API 26), compiled against Android 17 (37.2).
+
+## BarkBark suite
+
+The suite's standard (`C:\work\barkbark suite assets`) is written for desktop apps; this app takes
+it over the way BarkBark Shopping List's design (`C:\work\android apps\bb-shopping-list\DESIGN.md`)
+does:
+
+| | |
+|---|---|
+| Name | **BarkBark Assistant** |
+| Short name | `BBAssistant`; the release file is `BBAssistant.apk` |
+| Package | `com.barkbark.assistant` |
+| Version | `versionName` in `app/build.gradle.kts`, `major.minor`; shown as `v0.1` on the account sheet |
+| Release notes | `CHANGELOG.md` |
+| Icon | `tools/make_icon.py` draws it with the suite's `paw_badge.py` and `apps/make_app_icon.py`: orange tile `#E8710A`, a white ticked checkbox cut around the paw badge. Android's adaptive icon puts the tile in the background layer and the badged glyph in the foreground, small enough that no launcher mask clips the badge. Rerun it after changing the glyph or colour. |
+| Look | dark, from the badge's greys (`#1A1A1A` background, `#262626` rows, `#606060` lines, `#D8D8D8` text), the tile's orange as the one accent; the paw badge left of the title |
+| Data | the app's private storage |
+
+## Build the APK
+
+```powershell
+.\release\make_release.ps1
+```
+
+This writes `release\out\BBAssistant.apk` (about 3 MB): the release build, shrunk by R8, signed with
+this PC's debug key (so the one SHA-1 below covers Google sign-in for both builds).
 
 ## Run it on Windows (emulator)
 
@@ -26,11 +54,11 @@ Settings (search for "accounts").
 
 ## Install on a phone
 
-The APK is `app\build\outputs\apk\debug\app-debug.apk`. Copy it to the phone and open it (allow
-installing from that app when Android asks), or with USB debugging on:
+Copy `release\out\BBAssistant.apk` to the phone and open it (allow installing from that app when
+Android asks), or with USB debugging on:
 
 ```powershell
-& "$env:USERPROFILE\Android\Sdk\platform-tools\adb.exe" -d install -r app\build\outputs\apk\debug\app-debug.apk
+& "$env:USERPROFILE\Android\Sdk\platform-tools\adb.exe" -d install -r release\out\BBAssistant.apk
 ```
 
 ## Set up cloud sync (once, about 5 minutes)
@@ -46,7 +74,7 @@ Sync needs your own Firebase project. The free Spark plan is enough. Until
    [`firestore.rules`](firestore.rules) → Publish. (Each user can only read and write their own
    lists.)
 4. Project settings (gear icon) → Your apps → **Add app → Android**:
-   - Package name: `com.thmyris.aishoppingtodo`
+   - Package name: `com.barkbark.assistant`
    - Debug signing certificate SHA-1 (this PC's debug key):
      `84:51:4C:1C:0C:BE:50:F4:13:A8:2C:E5:A6:7E:37:04:27:6D:F7:C2`
 5. Download **google-services.json** and put it at `app\google-services.json`.

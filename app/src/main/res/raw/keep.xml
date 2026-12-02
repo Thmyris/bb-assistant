@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resources the release build's shrinker must keep. default_web_client_id comes from
+     google-services.json and is looked up by name (sync/GoogleSignIn.kt), so the shrinker
+     can't see that it's used; without this, Google sign-in fails only in release builds. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/default_web_client_id" />
