@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BarkBark Assistant</title>
+<link rel="icon" href="paw_badge.png">
+<style>
+  :root {
+    --bg: #1A1A1A; --row: #262626; --line: #606060; --text: #D8D8D8; --dim: #9A9A9A;
+    --accent: #E8710A; --green: #43A047; --grey: #9E9E9E; --amber: #F9A825;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #333; }
+  header img { width: 32px; height: 32px; }
+  header h1 { font-size: 20px; font-weight: 500; margin: 0; flex: 1; }
+  #dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: var(--grey); }
+  #who { color: var(--dim); font-size: 14px; }
+  main { display: flex; max-width: 960px; margin: 0 auto; min-height: calc(100vh - 57px); }
+  nav { width: 220px; border-right: 1px solid #333; padding: 12px 0; }
+  nav a { display: block; padding: 10px 20px; color: var(--text); text-decoration: none; cursor: pointer; }
+  nav a.on { background: var(--row); border-left: 3px solid var(--accent); padding-left: 17px; }
+  nav small { color: var(--dim); margin-left: 6px; }
+  section { flex: 1; padding: 16px 24px; }
+  form { display: flex; gap: 8px; margin-bottom: 12px; }
+  input[type=text] { flex: 1; background: var(--row); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: inherit; }
+  input[type=text]:focus { outline: none; border-color: var(--accent); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px; }
+  li:hover { background: var(--row); }
+  li input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+  li span { flex: 1; cursor: pointer; }
+  li.done span { text-decoration: line-through; color: var(--dim); }
+  li .x { border: none; color: var(--dim); padding: 2px 8px; visibility: hidden; }
+  li:hover .x { visibility: visible; }
+  li .x:hover { color: #ff6b6b; }
+  .bar { display: flex; align-items: center; gap: 12px; margin-top: 16px; color: var(--dim); }
+  .bar .fold { border: none; padding: 4px 0; color: var(--dim); }
+  .empty, .center { color: var(--dim); padding: 24px 10px; }
+  .center { text-align: center; padding-top: 18vh; }
+  .center p { margin: 0 0 20px; }
+  #msg { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #ddd; color: #111; padding: 10px 18px; border-radius: 6px; display: none; }
+  @media (max-width: 640px) { main { flex-direction: column; } nav { width: auto; border-right: none; border-bottom: 1px solid #333; display: flex; overflow-x: auto; padding: 0; } nav a.on { border-left: none; border-bottom: 3px solid var(--accent); padding-left: 20px; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="paw_badge.png" alt="">
+  <h1>BarkBark Assistant</h1>
+  <span id="dot" title="Offline"></span>
+  <span id="who"></span>
+  <button id="signout" hidden>Sign out</button>
+</header>
+<main id="app">
+  <div class="center" id="loading" style="flex:1">Loading…</div>
+</main>
+<div id="msg"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

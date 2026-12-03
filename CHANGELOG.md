@@ -12,4 +12,5 @@ since the last release; it becomes the next version's notes.
 - **Named BarkBark Assistant** ("Assistant" under the icon, where the full name doesn't fit), with the BarkBark icon: an orange tile with a ticked box and the paw badge.
 - **Dark look**, in the BarkBark suite's greys with orange as the accent.
 - **Updates from GitHub:** the app looks for a new version once a day and offers it with what's new; "Check for updates" on the account sheet looks at once. "Update now" downloads it and Android installs it.
+- **Your lists on the PC:** `tools\pc.ps1` opens them in the browser. Sign in with the same Google account to add, tick and delete items; the phone gets the changes at once.
 - **Try it on Windows:** `tools\emulator.ps1 -Build` builds the app, starts an Android 17 emulator and opens the app in it.

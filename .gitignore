@@ -29,3 +29,6 @@ keystore.properties
 
 # Release builds (release\make_release.ps1)
 release/out/
+
+# The PC page's Firebase web config (see README)
+pc/firebase-config.js
