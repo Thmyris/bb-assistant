@@ -110,6 +110,8 @@ build on another PC, add that PC's debug SHA-1 too. Print it with:
   the version it edited, so a phone with a slow clock can't lose its own edits.
 - Dirty rows upload once the first cloud snapshot is merged, so a phone that was offline for a while
   can't overwrite newer changes made elsewhere. A row is marked clean when the server confirms it.
+- Pulling a screen down syncs now: it fetches everything from the server, merges it the same way,
+  and waits until the server has this phone's changes (`CloudSync.syncNow`).
 - Signing in the first time uploads what's already on the phone. Signing out keeps the lists on the
   phone.
 
