@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -35,6 +37,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -59,6 +62,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barkbark.assistant.data.ItemEntity
 import com.barkbark.assistant.data.ListKind
 import com.barkbark.assistant.data.Repository
+import com.barkbark.assistant.data.Suggestions
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,6 +70,7 @@ import kotlinx.coroutines.launch
 fun ItemsScreen(repo: Repository, listId: String, onBack: () -> Unit) {
     val list by repo.list(listId).collectAsStateWithLifecycle(initialValue = null)
     val all by repo.items(listId).collectAsStateWithLifecycle(initialValue = emptyList())
+    val history by repo.history(listId).collectAsStateWithLifecycle(initialValue = emptyList())
     val open = all.filter { !it.done }
     val done = all.filter { it.done }.sortedByDescending { it.updatedAt }
 
@@ -122,6 +127,7 @@ fun ItemsScreen(repo: Repository, listId: String, onBack: () -> Unit) {
         bottomBar = {
             AddBar(
                 placeholder = if (isTodo) "Add a task" else "Add an item",
+                suggest = { Suggestions.forInput(history, it) },
                 onAdd = { repo.addItem(listId, it) },
             )
         },
@@ -261,17 +267,30 @@ private fun ItemRow(item: ItemEntity, onToggle: (Boolean) -> Unit, onEdit: () ->
     }
 }
 
+/** The add field, pinned above the keyboard: type, Enter, keep typing. Tapping a suggestion adds it. */
 @Composable
-private fun AddBar(placeholder: String, onAdd: (String) -> Unit) {
+private fun AddBar(placeholder: String, suggest: (String) -> List<String>, onAdd: (String) -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
-    fun submit() {
-        if (text.isNotBlank()) {
-            onAdd(text)
+    fun add(item: String) {
+        if (item.isNotBlank()) {
+            onAdd(item)
             text = ""
         }
     }
+    val suggestions = suggest(text)
     Surface(tonalElevation = 3.dp) {
         Column(Modifier.navigationBarsPadding().imePadding()) {
+            if (suggestions.isNotEmpty()) {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(top = 8.dp),
+                ) {
+                    items(suggestions, key = { it }) { s ->
+                        SuggestionChip(onClick = { add(s) }, label = { Text(s) })
+                    }
+                }
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
@@ -285,10 +304,10 @@ private fun AddBar(placeholder: String, onAdd: (String) -> Unit) {
                         capitalization = KeyboardCapitalization.Sentences,
                         imeAction = ImeAction.Send,
                     ),
-                    keyboardActions = KeyboardActions(onSend = { submit() }),
+                    keyboardActions = KeyboardActions(onSend = { add(text) }),
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = { submit() }, enabled = text.isNotBlank()) {
+                IconButton(onClick = { add(text) }, enabled = text.isNotBlank()) {
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Add")
                 }
             }

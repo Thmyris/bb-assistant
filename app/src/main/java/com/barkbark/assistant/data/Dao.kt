@@ -44,6 +44,10 @@ interface ItemDao {
     @Query("SELECT * FROM items WHERE listId = :listId AND deleted = 0 ORDER BY createdAt DESC")
     fun observeForList(listId: String): Flow<List<ItemEntity>>
 
+    /** Every item the list ever had, deleted ones too: the history for suggestions. */
+    @Query("SELECT * FROM items WHERE listId = :listId")
+    fun observeHistory(listId: String): Flow<List<ItemEntity>>
+
     @Query("SELECT * FROM items WHERE listId = :listId AND deleted = 0")
     suspend fun getForList(listId: String): List<ItemEntity>
 

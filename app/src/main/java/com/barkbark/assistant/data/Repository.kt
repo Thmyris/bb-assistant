@@ -24,6 +24,7 @@ class Repository(
     fun listSummaries(): Flow<List<ListSummary>> = lists.observeSummaries()
     fun list(id: String): Flow<ListEntity?> = lists.observe(id)
     fun items(listId: String): Flow<List<ItemEntity>> = items.observeForList(listId)
+    fun history(listId: String): Flow<List<ItemEntity>> = items.observeHistory(listId)
 
     /**
      * A change's time is never earlier than the version it replaces, so an edit always wins over
