@@ -13,10 +13,13 @@ import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.QuerySnapshot
+import com.google.firebase.firestore.Source
 import com.barkbark.assistant.data.AppDatabase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +29,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeout
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -59,7 +64,7 @@ class CloudSync(
     private val prefs = context.getSharedPreferences("sync", Context.MODE_PRIVATE)
     private val mergeLock = Mutex()
     private val inFlight = ConcurrentHashMap<String, Long>()
-    private var uid: String? = null
+    @Volatile private var uid: String? = null
     private var job: Job? = null
 
     fun start() {
@@ -119,6 +124,42 @@ class CloudSync(
             registrations.forEach { it.remove() }
         }
     }
+
+    /**
+     * Pull to sync: reconnect, fetch everything from the server and merge it, then wait until the
+     * server has this phone's changes. Returns a short message for the user.
+     */
+    suspend fun syncNow(): String {
+        if (!configured) return "Cloud sync isn't set up in this build."
+        val user = uid ?: return "Not signed in. Lists are only on this phone."
+        val fs = FirebaseFirestore.getInstance()
+        val userDoc = fs.collection("users").document(user)
+        return try {
+            withTimeout(SYNC_NOW_TIMEOUT_MS) {
+                fs.enableNetwork().await()
+                val lists = userDoc.collection("lists").get(Source.SERVER).await()
+                val items = userDoc.collection("items").get(Source.SERVER).await()
+                mergeLock.withLock {
+                    mergeLists(serverDocs(lists))
+                    mergeItems(serverDocs(items))
+                }
+                fs.waitForPendingWrites().await()
+            }
+            _status.update { it.copy(online = true, error = null) }
+            "All synced."
+        } catch (_: TimeoutCancellationException) {
+            OFFLINE
+        } catch (e: FirebaseFirestoreException) {
+            if (e.code == FirebaseFirestoreException.Code.UNAVAILABLE) OFFLINE else fail(e)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            fail(e)
+        }
+    }
+
+    private fun serverDocs(snap: QuerySnapshot): List<Pair<String, Map<String, Any?>>> =
+        snap.documents.filter { !it.metadata.hasPendingWrites() }.map { it.id to (it.data ?: emptyMap()) }
 
     private fun listen(
         ref: CollectionReference,
@@ -189,7 +230,7 @@ class CloudSync(
         }
     }
 
-    private fun fail(e: Exception) {
+    private fun fail(e: Exception): String {
         Log.w(TAG, "Sync error", e)
         val message = when ((e as? FirebaseFirestoreException)?.code) {
             FirebaseFirestoreException.Code.PERMISSION_DENIED ->
@@ -201,10 +242,13 @@ class CloudSync(
             else -> e.message ?: "Sync failed."
         }
         _status.update { it.copy(error = message) }
+        return message
     }
 
     private companion object {
         const val TAG = "CloudSync"
+        const val SYNC_NOW_TIMEOUT_MS = 15_000L
+        const val OFFLINE = "Offline. Changes are saved and will sync later."
         const val KEY_LAST_UID = "lastUid"
     }
 }

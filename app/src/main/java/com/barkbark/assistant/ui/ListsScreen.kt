@@ -23,12 +23,17 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -39,6 +44,7 @@ import com.barkbark.assistant.App
 import com.barkbark.assistant.R
 import com.barkbark.assistant.data.ListKind
 import com.barkbark.assistant.data.ListSummary
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,6 +56,9 @@ fun ListsScreen(app: App, onOpen: (String) -> Unit) {
     var deleting by remember { mutableStateOf<ListSummary?>(null) }
     val syncStatus by app.sync.status.collectAsStateWithLifecycle()
     var showAccount by rememberSaveable { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    var syncing by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -72,18 +81,33 @@ fun ListsScreen(app: App, onOpen: (String) -> Unit) {
                 text = { Text("New list") },
             )
         },
+        snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = 96.dp),
+        PullToRefreshBox(
+            isRefreshing = syncing,
+            onRefresh = {
+                syncing = true
+                scope.launch {
+                    val message = app.sync.syncNow()
+                    syncing = false
+                    snackbar.currentSnackbarData?.dismiss()
+                    snackbar.showSnackbar(message, duration = SnackbarDuration.Short)
+                }
+            },
+            modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
         ) {
-            items(lists, key = { it.list.id }) { summary ->
-                ListRow(
-                    summary = summary,
-                    onClick = { onOpen(summary.list.id) },
-                    onRename = { renaming = summary },
-                    onDelete = { deleting = summary },
-                )
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 96.dp),
+            ) {
+                items(lists, key = { it.list.id }) { summary ->
+                    ListRow(
+                        summary = summary,
+                        onClick = { onOpen(summary.list.id) },
+                        onRename = { renaming = summary },
+                        onDelete = { deleting = summary },
+                    )
+                }
             }
         }
     }

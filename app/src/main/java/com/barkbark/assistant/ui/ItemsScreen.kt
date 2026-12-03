@@ -46,6 +46,7 @@ import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -77,6 +78,7 @@ fun ItemsScreen(app: App, listId: String, onBack: () -> Unit) {
     val repo = app.repository
     val syncStatus by app.sync.status.collectAsStateWithLifecycle()
     var showAccount by rememberSaveable { mutableStateOf(false) }
+    var syncing by remember { mutableStateOf(false) }
     val list by repo.list(listId).collectAsStateWithLifecycle(initialValue = null)
     val all by repo.items(listId).collectAsStateWithLifecycle(initialValue = emptyList())
     val history by repo.history(listId).collectAsStateWithLifecycle(initialValue = emptyList())
@@ -151,56 +153,70 @@ fun ItemsScreen(app: App, listId: String, onBack: () -> Unit) {
             )
         },
     ) { padding ->
-        LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
-            if (all.isEmpty()) {
-                item {
-                    Text(
-                        "Nothing here yet. Add something below.\nTap an item to tick it, hold it to edit.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(24.dp),
-                    )
+        PullToRefreshBox(
+            isRefreshing = syncing,
+            onRefresh = {
+                syncing = true
+                scope.launch {
+                    val message = app.sync.syncNow()
+                    syncing = false
+                    snackbar.currentSnackbarData?.dismiss()
+                    snackbar.showSnackbar(message, duration = SnackbarDuration.Short)
                 }
-            }
-            // The key includes the version: the row's swipe state is saved per key, so an item
-            // brought back by Undo would otherwise return still swiped away and delete itself again.
-            items(open, key = { rowKey(it) }) { item ->
-                ItemRow(
-                    item = item,
-                    onToggle = { repo.setDone(item.id, it) },
-                    onEdit = { editing = item },
-                    onDelete = { delete(item) },
-                )
-            }
-            if (done.isNotEmpty()) {
-                item(key = "done-header") {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { showDone = !showDone }
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                    ) {
+            },
+            modifier = Modifier.fillMaxSize().padding(padding),
+        ) {
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                if (all.isEmpty()) {
+                    item {
                         Text(
-                            "Done (${done.size})",
-                            style = MaterialTheme.typography.titleSmall,
+                            "Nothing here yet. Add something below.\nTap an item to tick it, hold it to edit.",
+                            style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Icon(
-                            if (showDone) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                            contentDescription = if (showDone) "Hide done" else "Show done",
+                            modifier = Modifier.padding(24.dp),
                         )
                     }
                 }
-                if (showDone) {
-                    items(done, key = { rowKey(it) }) { item ->
-                        ItemRow(
-                            item = item,
-                            onToggle = { repo.setDone(item.id, it) },
-                            onEdit = { editing = item },
-                            onDelete = { delete(item) },
-                        )
+                // The key includes the version: the row's swipe state is saved per key, so an item
+                // brought back by Undo would otherwise return still swiped away and delete itself again.
+                items(open, key = { rowKey(it) }) { item ->
+                    ItemRow(
+                        item = item,
+                        onToggle = { repo.setDone(item.id, it) },
+                        onEdit = { editing = item },
+                        onDelete = { delete(item) },
+                    )
+                }
+                if (done.isNotEmpty()) {
+                    item(key = "done-header") {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showDone = !showDone }
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                        ) {
+                            Text(
+                                "Done (${done.size})",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Icon(
+                                if (showDone) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                                contentDescription = if (showDone) "Hide done" else "Show done",
+                            )
+                        }
+                    }
+                    if (showDone) {
+                        items(done, key = { rowKey(it) }) { item ->
+                            ItemRow(
+                                item = item,
+                                onToggle = { repo.setDone(item.id, it) },
+                                onEdit = { editing = item },
+                                onDelete = { delete(item) },
+                            )
+                        }
                     }
                 }
             }
