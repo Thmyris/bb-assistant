@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">BarkBark Assistant</string>
+    <!-- Under the icon: launchers fit about 11 characters, so the full name would end in "…". -->
+    <string name="launcher_label">Assistant</string>
 </resources>

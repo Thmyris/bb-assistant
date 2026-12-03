@@ -8,6 +8,6 @@ since the last release; it becomes the next version's notes.
 - **Shopping and to-do lists** on your phone: a Shopping and a To-do list to start, add your own, rename or delete them.
 - **Add, tick, edit and delete items.** Ticked items move to a folded "Done" section; "Clear done" empties it; swiping an item away can be undone.
 - **Sign in with Google to sync your lists** across your devices through the cloud. Works offline; changes upload when you're back online. A dot on the account icon shows the sync state.
-- **Named BarkBark Assistant**, with the BarkBark icon: an orange tile with a ticked box and the paw badge.
+- **Named BarkBark Assistant** ("Assistant" under the icon, where the full name doesn't fit), with the BarkBark icon: an orange tile with a ticked box and the paw badge.
 - **Dark look**, in the BarkBark suite's greys with orange as the accent.
 - **Try it on Windows:** `tools\emulator.ps1 -Build` builds the app, starts an Android 17 emulator and opens the app in it.

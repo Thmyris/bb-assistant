@@ -17,7 +17,7 @@ does:
 
 | | |
 |---|---|
-| Name | **BarkBark Assistant** |
+| Name | **BarkBark Assistant** (launcher label: "Assistant", since launchers cut longer names) |
 | Short name | `BBAssistant`; the release file is `BBAssistant.apk` |
 | Package | `com.barkbark.assistant` |
 | Version | `versionName` in `app/build.gradle.kts`, `major.minor`; shown as `v0.1` on the account sheet |
