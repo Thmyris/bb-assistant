@@ -1,5 +1,6 @@
 package com.barkbark.assistant.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -57,18 +59,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.barkbark.assistant.App
+import com.barkbark.assistant.R
 import com.barkbark.assistant.data.ItemEntity
 import com.barkbark.assistant.data.ListKind
-import com.barkbark.assistant.data.Repository
 import com.barkbark.assistant.data.Suggestions
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ItemsScreen(repo: Repository, listId: String, onBack: () -> Unit) {
+fun ItemsScreen(app: App, listId: String, onBack: () -> Unit) {
+    val repo = app.repository
+    val syncStatus by app.sync.status.collectAsStateWithLifecycle()
+    var showAccount by rememberSaveable { mutableStateOf(false) }
     val list by repo.list(listId).collectAsStateWithLifecycle(initialValue = null)
     val all by repo.items(listId).collectAsStateWithLifecycle(initialValue = emptyList())
     val history by repo.history(listId).collectAsStateWithLifecycle(initialValue = emptyList())
@@ -100,13 +108,23 @@ fun ItemsScreen(repo: Repository, listId: String, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(current?.name ?: "") },
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(
+                            painterResource(R.drawable.paw_badge),
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 10.dp).size(28.dp),
+                        )
+                        Text(current?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = {
+                    AccountButton(syncStatus, onClick = { showAccount = true })
                     Box {
                         IconButton(onClick = { menu = true }) {
                             Icon(Icons.Filled.MoreVert, contentDescription = "More")
@@ -189,6 +207,9 @@ fun ItemsScreen(repo: Repository, listId: String, onBack: () -> Unit) {
         }
     }
 
+    if (showAccount) {
+        AccountSheet(syncStatus, app.updates, onDismiss = { showAccount = false })
+    }
     editing?.let { item ->
         TextDialog(
             title = "Edit",

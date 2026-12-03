@@ -41,7 +41,8 @@ import com.barkbark.assistant.update.UpdateManager
 import kotlinx.coroutines.launch
 
 private val SyncedGreen = Color(0xFF43A047)
-private val WaitingAmber = Color(0xFFF9A825)
+private val OfflineGrey = Color(0xFF9E9E9E)
+private val ProblemAmber = Color(0xFFF9A825)
 
 private fun statusText(s: CloudSync.Status): String = when {
     !s.configured -> "Cloud sync isn't set up in this build. Lists are only on this phone."
@@ -52,10 +53,11 @@ private fun statusText(s: CloudSync.Status): String = when {
     else -> "All synced."
 }
 
+/** The dot: green in sync, grey offline, amber when something needs you (e.g. sign in again). */
 private fun statusColor(s: CloudSync.Status): Color? = when {
     !s.configured || s.email == null -> null
-    s.error != null -> Color.Red
-    !s.online || s.pending > 0 -> WaitingAmber
+    s.error != null -> ProblemAmber
+    !s.online -> OfflineGrey
     else -> SyncedGreen
 }
 

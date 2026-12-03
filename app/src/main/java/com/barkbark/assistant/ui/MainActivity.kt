@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
                     ListsScreen(app = app, onOpen = { openListId = it })
                 } else {
                     BackHandler { openListId = null }
-                    ItemsScreen(repo = app.repository, listId = listId, onBack = { openListId = null })
+                    ItemsScreen(app = app, listId = listId, onBack = { openListId = null })
                 }
                 UpdateDialogs(app.updates)
             }

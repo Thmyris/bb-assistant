@@ -194,6 +194,8 @@ class CloudSync(
         val message = when ((e as? FirebaseFirestoreException)?.code) {
             FirebaseFirestoreException.Code.PERMISSION_DENIED ->
                 "The cloud refused access. Check the Firestore rules (see README)."
+            FirebaseFirestoreException.Code.UNAUTHENTICATED ->
+                "Your sign-in has run out. Sign out, then sign in again."
             FirebaseFirestoreException.Code.NOT_FOUND ->
                 "No Firestore database found. Create one in Firebase (see README)."
             else -> e.message ?: "Sync failed."
