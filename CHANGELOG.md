@@ -6,7 +6,7 @@ since the last release; it becomes the next version's notes.
 ## Unreleased (since v0.1)
 
 - **Shopping and to-do lists** on your phone: a Shopping and a To-do list to start, add your own, rename or delete them.
-- **Add, tick, edit and delete items.** Ticked items move to a folded "Done" section; "Clear done" empties it; swiping an item away can be undone.
+- **Add, tick, edit and delete items.** Tap an item to tick it, hold it to edit. Ticked items move to a folded "Done" section; "Clear done" empties it; swiping an item away can be undone.
 - **Suggestions while you type:** the add field offers things you put on the list before; tap one to add it.
 - **Sign in with Google to sync your lists** across your devices through the cloud. Works offline; changes upload when you're back online. A dot on the account icon shows the sync state.
 - **Named BarkBark Assistant** ("Assistant" under the icon, where the full name doesn't fit), with the BarkBark icon: an orange tile with a ticked box and the paw badge.

@@ -2,6 +2,7 @@ package com.barkbark.assistant.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -136,7 +137,7 @@ fun ItemsScreen(repo: Repository, listId: String, onBack: () -> Unit) {
             if (all.isEmpty()) {
                 item {
                     Text(
-                        "Nothing here yet. Add something below.",
+                        "Nothing here yet. Add something below.\nTap an item to tick it, hold it to edit.",
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(24.dp),
@@ -243,11 +244,12 @@ private fun ItemRow(item: ItemEntity, onToggle: (Boolean) -> Unit, onEdit: () ->
         },
     ) {
         Surface {
+            // Tap anywhere on the row ticks it; hold it to edit.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onToggle(!item.done) }
+                    .combinedClickable(onLongClickLabel = "Edit", onLongClick = onEdit) { onToggle(!item.done) }
                     .padding(start = 4.dp, end = 16.dp),
             ) {
                 Checkbox(checked = item.done, onCheckedChange = onToggle)
@@ -259,7 +261,6 @@ private fun ItemRow(item: ItemEntity, onToggle: (Boolean) -> Unit, onEdit: () ->
                     else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier
                         .weight(1f)
-                        .clickable(onClick = onEdit)
                         .padding(vertical = 14.dp),
                 )
             }
