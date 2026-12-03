@@ -20,8 +20,10 @@ android {
         applicationId = "com.barkbark.assistant"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        // The one place the version is written: major.minor, released as GitHub tag v<version>.
         versionName = "0.1"
+        // Android installs an update only over a lower versionCode: 0.1 -> 1, 1.2 -> 1002.
+        versionCode = versionName!!.split(".").let { it[0].toInt() * 1000 + it[1].toInt() }
     }
 
     buildTypes {
@@ -77,4 +79,5 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
+    testImplementation(libs.json)   // Android's org.json is only a stub in plain unit tests
 }

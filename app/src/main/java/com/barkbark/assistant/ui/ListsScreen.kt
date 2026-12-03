@@ -89,7 +89,7 @@ fun ListsScreen(app: App, onOpen: (String) -> Unit) {
     }
 
     if (showAccount) {
-        AccountSheet(syncStatus, onDismiss = { showAccount = false })
+        AccountSheet(syncStatus, app.updates, onDismiss = { showAccount = false })
     }
     if (showNew) {
         NewListDialog(

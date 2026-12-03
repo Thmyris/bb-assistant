@@ -20,20 +20,31 @@ does:
 | Name | **BarkBark Assistant** (launcher label: "Assistant", since launchers cut longer names) |
 | Short name | `BBAssistant`; the release file is `BBAssistant.apk` |
 | Package | `com.barkbark.assistant` |
-| Version | `versionName` in `app/build.gradle.kts`, `major.minor`; shown as `v0.1` on the account sheet |
+| Version | `versionName` in `app/build.gradle.kts`, `major.minor`; shown as `v0.1` on the account sheet. `versionCode` is worked out from it (`1.2` → 1002), since Android only installs an update with a higher one |
 | Release notes | `CHANGELOG.md` |
+| Repository | GitHub `Thmyris/bb-assistant`; its releases are what the app updates from |
+| Updates | the suite's offer (`update/UpdateManager.kt`): a look 5 s after the app opens and then at most once a day, "Check for updates" on the account sheet, **Update now** / **Later** / **Skip this version**, "Check for updates automatically". Update now downloads `BBAssistant.apk` from the release and hands it to Android's installer, which asks first. The phone asks GitHub without signing in, so it sees the releases of a public repository only |
 | Icon | `tools/make_icon.py` draws it with the suite's `paw_badge.py` and `apps/make_app_icon.py`: orange tile `#E8710A`, a white ticked checkbox cut around the paw badge. Android's adaptive icon puts the tile in the background layer and the badged glyph in the foreground, small enough that no launcher mask clips the badge. Rerun it after changing the glyph or colour. |
 | Look | dark, from the badge's greys (`#1A1A1A` background, `#262626` rows, `#606060` lines, `#D8D8D8` text), the tile's orange as the one accent; the paw badge left of the title |
 | Data | the app's private storage |
 
-## Build the APK
+## Build the APK and make a release
 
 ```powershell
 .\release\make_release.ps1
 ```
 
 This writes `release\out\BBAssistant.apk` (about 3 MB): the release build, shrunk by R8, signed with
-this PC's debug key (so the one SHA-1 below covers Google sign-in for both builds).
+this PC's debug key (so the one SHA-1 below covers Google sign-in for both builds). Then it asks
+before publishing the APK as GitHub release `v<version>`, with the version's `CHANGELOG.md` section
+as the notes. `-NoPublish` only builds.
+
+To make a release: raise `versionName` with its `CHANGELOG.md` section, commit and push, run the
+script. It refuses to publish without `app\google-services.json` (that build would have no sync),
+when the release exists, or when the commit isn't on GitHub yet.
+
+Every update must be signed with the same key as the installed app, or Android refuses it. Build
+releases on this PC, or copy `%USERPROFILE%\.android\debug.keystore` to the other one.
 
 ## Run it on Windows (emulator)
 
@@ -108,4 +119,19 @@ build on another PC, add that PC's debug SHA-1 too. Print it with:
 .\gradlew.bat testDebugUnitTest
 ```
 
-Unit tests cover the merge rules and the cloud document format (`app/src/test`).
+Unit tests cover the merge rules and the cloud document format, and the update lookup and download
+against a stand-in for GitHub on 127.0.0.1 (`app/src/test`).
+
+To try the whole update in the emulator, serve a fake release API on the PC (port 8765, with a newer
+`BBAssistant.apk` built from a higher `versionName`), then open a debug build pointed at it:
+
+```powershell
+& "$env:USERPROFILE\Android\Sdk\platform-tools\adb.exe" -e reverse tcp:8765 tcp:8765
+```
+
+```powershell
+& "$env:USERPROFILE\Android\Sdk\platform-tools\adb.exe" -e shell am start -n com.barkbark.assistant/.ui.MainActivity --es update_api http://127.0.0.1:8765
+```
+
+Only debug builds take `update_api` (and allow plain HTTP to 127.0.0.1); an empty value points them
+back at GitHub.

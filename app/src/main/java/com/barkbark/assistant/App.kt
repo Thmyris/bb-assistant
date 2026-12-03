@@ -4,6 +4,7 @@ import android.app.Application
 import com.barkbark.assistant.data.AppDatabase
 import com.barkbark.assistant.data.Repository
 import com.barkbark.assistant.sync.CloudSync
+import com.barkbark.assistant.update.UpdateManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,12 +18,15 @@ class App : Application() {
         private set
     lateinit var sync: CloudSync
         private set
+    lateinit var updates: UpdateManager
+        private set
 
     override fun onCreate() {
         super.onCreate()
         db = AppDatabase.open(this)
         repository = Repository(db, appScope)
         sync = CloudSync(this, db, appScope)
+        updates = UpdateManager(this, appScope)
         appScope.launch {
             repository.seedDefaultsIfEmpty()
             sync.start()
