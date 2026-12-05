@@ -59,6 +59,10 @@ and there is an emulator named
 This builds the app, starts the emulator if it isn't running (the first boot takes about a minute),
 installs the app and opens it. Leave out `-Build` to reinstall the last build.
 
+Double-click shortcuts in the project folder: `Try on emulator.bat` (the command above),
+`Lists on PC.bat` (`tools\pc.ps1`), `Restart website.bat` (`tools\pc.ps1 -Restart`) and
+`Copy APK.bat` (puts `release\out\BBAssistant.apk` on the clipboard).
+
 To try Google sign-in in the emulator, the emulator needs a Google account: tap
 "Sign in with Google" in the app and it offers to add one, or add it in the emulator's
 Settings (search for "accounts").
