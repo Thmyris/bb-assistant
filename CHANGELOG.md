@@ -3,6 +3,10 @@
 What changed in each release. Newest first. "Unreleased" is everything
 since the last release; it becomes the next version's notes.
 
+## Unreleased (since v0.2)
+
+- **Voice input works like a messenger's voice notes:** hold the mic and talk, let go to send. Slide left to throw it away, or slide up to lock it and talk hands-free, then tap Send or the bin. While you talk you see the time and the mic swells with your voice. After a minute it sends by itself.
+
 ## v0.2 (2026-12-05)
 
 - **Edit items on the PC:** the ✎ button next to an item lets you change its text. Enter saves, Esc cancels.

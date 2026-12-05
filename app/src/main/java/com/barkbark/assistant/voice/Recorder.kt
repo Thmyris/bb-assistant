@@ -19,6 +19,14 @@ class Recorder {
 
     val isRecording get() = record != null
 
+    /** Loudness of the latest chunk, 0..1, for the button and the waveform. */
+    @Volatile var level = 0f
+        private set
+
+    /** The minute is up: nothing more is kept, so the recording should be sent. */
+    @Volatile var isFull = false
+        private set
+
     /** Caller checks RECORD_AUDIO first. False if the microphone can't be used. */
     @SuppressLint("MissingPermission")
     fun start(scope: CoroutineScope): Boolean {
@@ -38,15 +46,19 @@ class Recorder {
             r.release(); return false
         }
         synchronized(pcm) { pcm.reset() }
+        level = 0f
+        isFull = false
         record = r
         running = true
         job = scope.launch(Dispatchers.IO) {
-            val buf = ByteArray(min)
+            // Small reads (50 ms) so the level on screen keeps up with the voice.
+            val buf = ByteArray(maxOf(RATE / 20 * 2, 2))
             while (running) {
                 val n = r.read(buf, 0, buf.size)
                 if (n < 0) break
+                level = levelOf(buf, n)
                 synchronized(pcm) {
-                    if (pcm.size() + n > MAX_BYTES) { running = false } else pcm.write(buf, 0, n)
+                    if (pcm.size() + n > MAX_BYTES) { running = false; isFull = true } else pcm.write(buf, 0, n)
                 }
             }
         }

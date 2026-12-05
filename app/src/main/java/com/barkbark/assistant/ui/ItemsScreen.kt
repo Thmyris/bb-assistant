@@ -48,7 +48,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -351,7 +354,9 @@ private fun AddBar(
         }
     }
     val suggestions = suggest(text)
-    Surface(tonalElevation = 3.dp) {
+    // A plain background instead of a Surface: a Surface clips, and the held mic draws above the bar.
+    Box(Modifier.background(MaterialTheme.colorScheme.surfaceColorAtElevation(3.dp))) {
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
         Column(Modifier.navigationBarsPadding().imePadding()) {
             if (suggestions.isNotEmpty()) {
                 LazyRow(
@@ -368,17 +373,12 @@ private fun AddBar(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
             ) {
-                OutlinedTextField(
+                if (voice != null && voice.isRecording) RecordingStrip(voice, Modifier.weight(1f))
+                else OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
                     placeholder = {
-                        Text(
-                            when (voice?.phase) {
-                                VoicePhase.Listening -> "Listening… let go to send"
-                                VoicePhase.Sending -> "Your home PC is listening…"
-                                else -> placeholder
-                            }
-                        )
+                        Text(if (voice?.phase == VoicePhase.Sending) "Your home PC is listening…" else placeholder)
                     },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
@@ -393,6 +393,7 @@ private fun AddBar(
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Add")
                 }
             }
+        }
         }
     }
 }

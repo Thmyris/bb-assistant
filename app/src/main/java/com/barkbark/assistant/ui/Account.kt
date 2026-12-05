@@ -85,7 +85,7 @@ private fun VoiceSection(voice: VoiceSettings) {
         Switch(checked = on, onCheckedChange = voice::setEnabled)
     }
     Text(
-        "Hold the mic next to the add field and say what to add. Your home PC hears it. Needs Tailscale on this phone.",
+        "Hold the mic next to the add field and say what to add. Let go to send, slide left to cancel, slide up to lock. Your home PC hears it. Needs Tailscale on this phone.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

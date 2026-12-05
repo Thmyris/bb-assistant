@@ -127,7 +127,10 @@ on the phone and never by a cloud service. If the PC can't be reached, voice inp
 - The phone reaches the PC over Tailscale: `tailscale serve` on the PC publishes the server at
   `https://<pc>.<tailnet>.ts.net`. Tailscale must be on on the phone too.
 - In the app: account sheet → **Voice input (home PC)** → on, type the PC's address, then **Test**.
-- Holding the mic records 16 kHz mono audio (up to 60 s). Letting go sends it as WAV to
+- The mic works like a messenger's voice notes: hold to record, slide left to throw it away, slide
+  up to lock it (then the bin or Send). The mic is excluded from Android's back swipe at the right
+  edge, so sliding left from it can't go Back.
+- It records 16 kHz mono audio (up to 60 s, then sends by itself). Sending posts it as WAV to
   `POST /v1/items` with an `X-List-Kind: shopping|todo` header. The reply is
   `{"text": "...", "items": [...]}`. `GET /v1/health` answers `{"ok", "ready", "version"}`.
   The code is in `voice/VoiceClient.kt` and `ui/Voice.kt`.
