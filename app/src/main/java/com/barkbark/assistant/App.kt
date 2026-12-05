@@ -5,6 +5,7 @@ import com.barkbark.assistant.data.AppDatabase
 import com.barkbark.assistant.data.Repository
 import com.barkbark.assistant.sync.CloudSync
 import com.barkbark.assistant.update.UpdateManager
+import com.barkbark.assistant.voice.VoiceSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,6 +21,8 @@ class App : Application() {
         private set
     lateinit var updates: UpdateManager
         private set
+    lateinit var voice: VoiceSettings
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -27,6 +30,7 @@ class App : Application() {
         repository = Repository(db, appScope)
         sync = CloudSync(this, db, appScope)
         updates = UpdateManager(this, appScope)
+        voice = VoiceSettings(this)
         appScope.launch {
             repository.seedDefaultsIfEmpty()
             sync.start()

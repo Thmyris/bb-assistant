@@ -6,6 +6,7 @@ since the last release; it becomes the next version's notes.
 ## Unreleased (since v0.1)
 
 - **Edit items on the PC:** the ✎ button next to an item lets you change its text. Enter saves, Esc cancels.
+- **Voice input through your home PC:** turn it on in the account sheet and add the PC's address. Then hold the mic next to the add field and say what to add. A quick "These items?" check adds them after 3 s unless you touch it to fix one. Without the home PC, voice input doesn't work.
 
 ## v0.1 (2026-12-04)
 

@@ -53,6 +53,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -97,6 +98,23 @@ fun ItemsScreen(app: App, listId: String, onBack: () -> Unit) {
     val current = list
     if (current != null && current.deleted) LaunchedEffect(Unit) { onBack() }
     val isTodo = current?.kind == ListKind.TODO
+
+    fun say(message: String) {
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            snackbar.showSnackbar(message, duration = SnackbarDuration.Short)
+        }
+    }
+
+    val voiceOn by app.voice.enabled.collectAsStateWithLifecycle()
+    var heard by remember { mutableStateOf<List<String>?>(null) }
+    val kindNow by rememberUpdatedState(current?.kind ?: ListKind.SHOPPING)
+    val voice = rememberVoiceInput(
+        app.voice,
+        listKind = { kindNow },
+        onItems = { heard = it },
+        onMessage = ::say,
+    )
 
     fun delete(item: ItemEntity) {
         repo.deleteItem(item.id)
@@ -150,6 +168,7 @@ fun ItemsScreen(app: App, listId: String, onBack: () -> Unit) {
                 placeholder = if (isTodo) "Add a task" else "Add an item",
                 suggest = { Suggestions.forInput(history, it) },
                 onAdd = { repo.addItem(listId, it) },
+                voice = voice.takeIf { voiceOn },
             )
         },
     ) { padding ->
@@ -224,7 +243,18 @@ fun ItemsScreen(app: App, listId: String, onBack: () -> Unit) {
     }
 
     if (showAccount) {
-        AccountSheet(syncStatus, app.updates, onDismiss = { showAccount = false })
+        AccountSheet(syncStatus, app.updates, app.voice, onDismiss = { showAccount = false })
+    }
+    heard?.let { list ->
+        VoiceConfirmDialog(
+            heard = list,
+            onAdd = { picked ->
+                heard = null
+                picked.filter { it.isNotBlank() }.forEach { repo.addItem(listId, it) }
+                if (picked.size > 1) say("Added ${picked.size} items.")
+            },
+            onCancel = { heard = null },
+        )
     }
     editing?.let { item ->
         TextDialog(
@@ -307,7 +337,12 @@ private fun ItemRow(item: ItemEntity, onToggle: (Boolean) -> Unit, onEdit: () ->
 
 /** The add field, pinned above the keyboard: type, Enter, keep typing. Tapping a suggestion adds it. */
 @Composable
-private fun AddBar(placeholder: String, suggest: (String) -> List<String>, onAdd: (String) -> Unit) {
+private fun AddBar(
+    placeholder: String,
+    suggest: (String) -> List<String>,
+    onAdd: (String) -> Unit,
+    voice: VoiceInput?,
+) {
     var text by rememberSaveable { mutableStateOf("") }
     fun add(item: String) {
         if (item.isNotBlank()) {
@@ -336,7 +371,15 @@ private fun AddBar(placeholder: String, suggest: (String) -> List<String>, onAdd
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
-                    placeholder = { Text(placeholder) },
+                    placeholder = {
+                        Text(
+                            when (voice?.phase) {
+                                VoicePhase.Listening -> "Listening… let go to send"
+                                VoicePhase.Sending -> "Your home PC is listening…"
+                                else -> placeholder
+                            }
+                        )
+                    },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Sentences,
@@ -345,7 +388,8 @@ private fun AddBar(placeholder: String, suggest: (String) -> List<String>, onAdd
                     keyboardActions = KeyboardActions(onSend = { add(text) }),
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = { add(text) }, enabled = text.isNotBlank()) {
+                if (voice != null && text.isBlank()) MicButton(voice)
+                else IconButton(onClick = { add(text) }, enabled = text.isNotBlank()) {
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Add")
                 }
             }

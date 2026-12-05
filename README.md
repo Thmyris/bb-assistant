@@ -119,6 +119,21 @@ build on another PC, add that PC's debug SHA-1 too. Print it with:
 - Signing in the first time uploads what's already on the phone. Signing out keeps the lists on the
   phone.
 
+## Voice input (home PC)
+
+Speech is turned into items on the home PC, by BarkBark Jarvis's speech server (whisper-key), never
+on the phone and never by a cloud service. If the PC can't be reached, voice input just doesn't work.
+
+- The phone reaches the PC over Tailscale: `tailscale serve` on the PC publishes the server at
+  `https://<pc>.<tailnet>.ts.net`. Tailscale must be on on the phone too.
+- In the app: account sheet → **Voice input (home PC)** → on, type the PC's address, then **Test**.
+- Holding the mic records 16 kHz mono audio (up to 60 s). Letting go sends it as WAV to
+  `POST /v1/items` with an `X-List-Kind: shopping|todo` header. The reply is
+  `{"text": "...", "items": [...]}`. `GET /v1/health` answers `{"ok", "ready", "version"}`.
+  The code is in `voice/VoiceClient.kt` and `ui/Voice.kt`.
+- A "These items?" dialog shows what was heard and adds it after 3 s, unless you touch the dialog
+  to fix or drop items first.
+
 ## Tests
 
 ```powershell
