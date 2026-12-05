@@ -15,6 +15,8 @@ const db = getFirestore(fb);
 const $ = (id) => document.getElementById(id);
 const app = $("app");
 let lists = new Map(), items = new Map(), current = null, showDone = false, stops = [];
+// The item being edited, and the text typed so far (kept when a sync redraws the page).
+let editing = null, editText = "", redrawing = false;
 
 function stamp(prev = 0) { return Math.max(Date.now(), prev + 1); }
 
@@ -112,18 +114,33 @@ function render() {
       ${done.length ? `<div class="bar"><button class="fold" id="fold">${showDone ? "▾" : "▸"} Done (${done.length})</button>
         <button id="clear">Clear done</button></div>${showDone ? `<ul>${done.map(row).join("")}</ul>` : ""}` : ""}`;
   }
+  // Replacing the page can fire blur on the edit box; that's a redraw, not the user leaving it.
+  redrawing = true;
   app.innerHTML = `<nav>${nav}</nav><section>${body}</section>`;
+  redrawing = false;
 
-  app.querySelectorAll("nav a").forEach((a) => (a.onclick = () => { current = a.dataset.list; showDone = false; render(); $("add").focus(); }));
+  app.querySelectorAll("nav a").forEach((a) => (a.onclick = () => { current = a.dataset.list; showDone = false; editing = null; render(); $("add").focus(); }));
   if (!current) return;
   const add = $("add");
   add.value = typed;
-  if (hadFocus || !document.activeElement || document.activeElement === document.body) add.focus();
+  const box = $("editbox");
+  if (box) {
+    box.focus();
+    box.setSelectionRange(box.value.length, box.value.length);
+    box.oninput = () => (editText = box.value);
+    box.onkeydown = (e) => {
+      if (e.key === "Enter") finishEdit(true);
+      else if (e.key === "Escape") finishEdit(false);
+    };
+    box.onblur = () => finishEdit(true);
+  } else if (hadFocus || !document.activeElement || document.activeElement === document.body) add.focus();
   $("addform").onsubmit = (e) => { e.preventDefault(); addItem(add.value); add.value = ""; };
   app.querySelectorAll("li").forEach((li) => {
     const id = li.dataset.id;
-    li.querySelector("input").onchange = () => edit(id, { done: !items.get(id).done });
+    li.querySelector("input[type=checkbox]").onchange = () => edit(id, { done: !items.get(id).done });
+    if (id === editing) return;
     li.querySelector("span").onclick = () => edit(id, { done: !items.get(id).done });
+    li.querySelector(".ed").onclick = () => startEdit(id);
     li.querySelector(".x").onclick = () => edit(id, { deleted: true }, `Deleted "${items.get(id).text}"`);
   });
   if ($("fold")) $("fold").onclick = () => { showDone = !showDone; render(); };
@@ -131,8 +148,28 @@ function render() {
 }
 
 function row([id, i]) {
-  return `<li data-id="${id}" class="${i.done ? "done" : ""}"><input type="checkbox" ${i.done ? "checked" : ""}>
-    <span>${esc(i.text)}</span><button class="x" title="Delete">✕</button></li>`;
+  const check = `<input type="checkbox" ${i.done ? "checked" : ""}>`;
+  if (id === editing) {
+    return `<li data-id="${id}">${check}<input type="text" class="edit" id="editbox" value="${esc(editText)}"></li>`;
+  }
+  return `<li data-id="${id}" class="${i.done ? "done" : ""}">${check}
+    <span title="Click to tick">${esc(i.text)}</span><button class="ed" title="Edit">✎</button><button class="x" title="Delete">✕</button></li>`;
+}
+
+function startEdit(id) {
+  editing = id;
+  editText = items.get(id).text;
+  render();
+}
+
+// Enter or clicking away saves; Esc cancels. An emptied item keeps its old text.
+function finishEdit(save) {
+  if (!editing || redrawing) return;
+  const id = editing, text = editText.trim();
+  editing = null;
+  const i = items.get(id);
+  if (save && i && text && text !== i.text) edit(id, { text });
+  render();
 }
 
 function esc(s) {

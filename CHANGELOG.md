@@ -3,6 +3,10 @@
 What changed in each release. Newest first. "Unreleased" is everything
 since the last release; it becomes the next version's notes.
 
+## Unreleased (since v0.1)
+
+- **Edit items on the PC:** the ✎ button next to an item lets you change its text. Enter saves, Esc cancels.
+
 ## v0.1 (2026-12-04)
 
 - **Shopping and to-do lists** on your phone: a Shopping and a To-do list to start, add your own, rename or delete them.

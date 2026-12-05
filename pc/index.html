@@ -35,9 +35,11 @@
   li input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
   li span { flex: 1; cursor: pointer; }
   li.done span { text-decoration: line-through; color: var(--dim); }
-  li .x { border: none; color: var(--dim); padding: 2px 8px; visibility: hidden; }
-  li:hover .x { visibility: visible; }
+  li .x, li .ed { border: none; color: var(--dim); padding: 2px 8px; visibility: hidden; }
+  li:hover .x, li:hover .ed { visibility: visible; }
   li .x:hover { color: #ff6b6b; }
+  li .ed:hover { color: var(--accent); }
+  li input.edit { padding: 6px 10px; }
   .bar { display: flex; align-items: center; gap: 12px; margin-top: 16px; color: var(--dim); }
   .bar .fold { border: none; padding: 4px 0; color: var(--dim); }
   .empty, .center { color: var(--dim); padding: 24px 10px; }
