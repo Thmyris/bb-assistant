@@ -46,7 +46,8 @@ $changelog = Get-Content (Join-Path $root "CHANGELOG.md") -Raw
 $m = [regex]::Match($changelog, "(?ms)^## v?$([regex]::Escape($version))(?=[ \t\r\n])[^\r\n]*\r?\n(.*?)(?=^## |\z)")
 if (-not $m.Success) { throw "CHANGELOG.md has no '## v$version' section for the release notes." }
 $notes = Join-Path $out "notes.md"
-Set-Content -Path $notes -Value $m.Groups[1].Value.Trim() -Encoding UTF8
+# No BOM: PowerShell 5.1's -Encoding UTF8 adds one, and it lands in front of the first bullet.
+[IO.File]::WriteAllText($notes, $m.Groups[1].Value.Trim(), (New-Object Text.UTF8Encoding $false))
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { "The GitHub CLI (gh) is not installed: upload BBAssistant.apk to a new release yourself."; return }
 & gh release view $tag --repo $Repo *> $null
 if ($LASTEXITCODE -eq 0) { throw "Release $tag already exists. Raise versionName in app\build.gradle.kts (and add its CHANGELOG.md section) first." }
