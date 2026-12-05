@@ -42,7 +42,8 @@ if ($NoPublish) { "Not published (-NoPublish)."; return }
 if (-not (Test-Path (Join-Path $root "app\google-services.json"))) {
     throw "No app\google-services.json, so this build has no cloud sync. Set it up (README) before publishing."
 }
-$changelog = Get-Content (Join-Path $root "CHANGELOG.md") -Raw
+# Read as UTF-8: 5.1 reads a file without a BOM as ANSI, which garbles signs like the pencil.
+$changelog = [IO.File]::ReadAllText((Join-Path $root "CHANGELOG.md"), [Text.Encoding]::UTF8)
 $m = [regex]::Match($changelog, "(?ms)^## v?$([regex]::Escape($version))(?=[ \t\r\n])[^\r\n]*\r?\n(.*?)(?=^## |\z)")
 if (-not $m.Success) { throw "CHANGELOG.md has no '## v$version' section for the release notes." }
 $notes = Join-Path $out "notes.md"
